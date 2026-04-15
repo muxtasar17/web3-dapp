@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Web3.js Smart Kontrakt boshqaruv paneli - MetaMask orqali blockchain bilan ishlash">
+    <title>Web3 DApp - Smart Kontrakt Boshqaruvi</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="bg-orb"></div>
+        <div class="bg-orb"></div>
+        <div class="bg-orb"></div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-brand">
+            <div class="header-logo">⛓️</div>
+            <div>
+                <div class="header-title">Web3 DApp</div>
+                <div class="header-subtitle">Smart Kontrakt Boshqaruvi</div>
+            </div>
+        </div>
+        <div class="connection-badge" id="connectBtn" onclick="connectWallet()">
+            <div class="connection-dot" id="connectionDot"></div>
+            <div>
+                <div class="connection-text" id="connectionText">Connect Wallet</div>
+                <div class="connection-address" id="connectionAddress"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Network Info Bar -->
+    <div class="network-bar" id="networkBar">
+        <div class="network-item">
+            🌐 <strong>Tarmoq:</strong> <span id="networkName">Ulanmagan</span>
+        </div>
+        <div class="network-item">
+            🔗 <strong>Chain ID:</strong> <span id="chainId">—</span>
+        </div>
+        <div class="network-item">
+            💰 <strong>Balans:</strong> <span id="accountBalance">—</span>
+        </div>
+        <div class="network-item">
+            📄 <strong>Kontrakt:</strong> <span id="contractAddr">—</span>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-container">
+
+        <div class="grid-2">
+
+            <!-- ═══ LEFT COLUMN ═══ -->
+            <div>
+
+                <!-- 1. MetaMask Ulanish -->
+                <div class="section-card">
+                    <div class="section-header">
+                        <div class="section-icon blue">🦊</div>
+                        <div>
+                            <div class="section-title">Wallet Ulanish</div>
+                            <div class="section-desc">MetaMask yoki Demo rejimda ulaning</div>
+                        </div>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="info-label">Holat</span>
+                        <span class="info-value" id="walletStatus">❌ Ulanmagan</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Hisob raqam</span>
+                        <span class="info-value" id="walletAccount">—</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Balans (ETH)</span>
+                        <span class="info-value" id="walletBalance">—</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Tarmoq ID</span>
+                        <span class="info-value" id="walletNetwork">—</span>
+                    </div>
+
+                    <div class="btn-group" style="margin-top: 16px;">
+                        <button class="btn btn-primary" onclick="connectWallet()" id="btnConnect">
+                            🔗 Connect Wallet
+                        </button>
+                        <button class="btn btn-outline" onclick="refreshBalance()" id="btnRefresh" disabled>
+                            🔄 Yangilash
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. View Funksiyalar -->
+                <div class="section-card">
+                    <div class="section-header">
+                        <div class="section-icon green">👁️</div>
+                        <div>
+                            <div class="section-title">View Funksiyalar (O'qish)</div>
+                            <div class="section-desc">Kontraktdan ma'lumot o'qish — gas sarflanmaydi</div>
+                        </div>
+                    </div>
+
+                    <div class="btn-group">
+                        <button class="btn btn-success" onclick="callGetValue()" id="btnGetValue" disabled>
+                            📊 getValue()
+                        </button>
+                        <button class="btn btn-success" onclick="callGetOwnerName()" id="btnGetOwner" disabled>
+                            👤 getOwnerName()
+                        </button>
+                        <button class="btn btn-success" onclick="callGetContractInfo()" id="btnGetInfo" disabled>
+                            ℹ️ getContractInfo()
+                        </button>
+                    </div>
+
+                    <div class="result-box" id="viewResult" style="display: none;">
+                        <div class="result-title">Natija</div>
+                        <div class="result-value" id="viewResultValue"></div>
+                    </div>
+                </div>
+
+                <!-- 3. Gas Sozlamalari -->
+                <div class="section-card">
+                    <div class="section-header">
+                        <div class="section-icon orange">⛽</div>
+                        <div>
+                            <div class="section-title">Gas Sozlamalari</div>
+                            <div class="section-desc">Gas limit va gas price parametrlarini sozlang</div>
+                        </div>
+                    </div>
+
+                    <div class="gas-preset">
+                        <button class="gas-preset-btn" onclick="setGasPreset('slow')">🐢 Sekin</button>
+                        <button class="gas-preset-btn active" onclick="setGasPreset('standard')">⚡ O'rtacha</button>
+                        <button class="gas-preset-btn" onclick="setGasPreset('fast')">🚀 Tez</button>
+                    </div>
+
+                    <div class="gas-settings">
+                        <div class="form-group">
+                            <label class="form-label">Gas Limit</label>
+                            <input type="number" class="form-input" id="gasLimit" value="300000" placeholder="Gas Limit">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Gas Price (Gwei)</label>
+                            <input type="number" class="form-input" id="gasPrice" value="20" placeholder="Gas Price (Gwei)">
+                        </div>
+                    </div>
+
+                    <div class="info-row">
+                        <span class="info-label">Taxminiy narx</span>
+                        <span class="info-value" id="estimatedCost">0.006 ETH</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ═══ RIGHT COLUMN ═══ -->
+            <div>
+
+                <!-- 4. Send Tranzaksiyalar -->
+                <div class="section-card">
+                    <div class="section-header">
+                        <div class="section-icon purple">📤</div>
+                        <div>
+                            <div class="section-title">Send Tranzaksiyalar (Yozish)</div>
+                            <div class="section-desc">Kontraktga ma'lumot yozish — gas sarflanadi</div>
+                        </div>
+                    </div>
+
+                    <!-- setValue -->
+                    <div class="form-group">
+                        <label class="form-label">setValue() — Yangi qiymat yozing</label>
+                        <input type="number" class="form-input" id="inputSetValue" placeholder="Yangi son qiymatni kiriting (masalan: 42)">
+                    </div>
+                    <button class="btn btn-primary" onclick="sendSetValue()" id="btnSetValue" disabled style="margin-bottom: 20px;">
+                        📤 setValue() Yuborish
+                    </button>
+
+                    <!-- setOwnerName -->
+                    <div class="form-group">
+                        <label class="form-label">setOwnerName() — Egasi nomini o'zgartiring</label>
+                        <input type="text" class="form-input" id="inputSetName" placeholder="Yangi nomni kiriting (masalan: Ali)">
+                    </div>
+                    <button class="btn btn-primary" onclick="sendSetOwnerName()" id="btnSetName" disabled>
+                        📤 setOwnerName() Yuborish
+                    </button>
+                </div>
+
+                <!-- 5. Konsol -->
+                <div class="section-card" style="padding: 0; overflow: hidden;">
+                    <div class="console-panel">
+                        <div class="console-header">
+                            <div class="console-title">
+                                🖥️ Konsol — Barcha loglar
+                            </div>
+                            <button class="console-clear" onclick="clearConsole()">🗑️ Tozalash</button>
+                        </div>
+                        <div class="console-body" id="consoleBody">
+                            <div class="empty-console">
+                                <div class="empty-console-icon">🖥️</div>
+                                <div class="empty-console-text">Konsolda hali hech narsa yo'q.<br>"Connect Wallet" tugmasini bosib boshlang!</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Web3.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/web3/1.10.0/web3.min.js"></script>
+    <script src="app.js"></script>
+
+</body>
+</html>
